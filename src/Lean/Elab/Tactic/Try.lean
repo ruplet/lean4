@@ -388,6 +388,8 @@ def withOriginalHeartbeats (x : TryTacticM α) : TryTacticM α := do
     (fun ex => do
       if Exception.isMaxHeartbeat ex then
         throwError "tactic exceeded heartbeat limit"
+      else if ex.isMaxRecDepth || ex.toMessageData.hasTag (· = `nested.runtime.maxRecDepth) then
+        throwError "tactic exceeded maximum recursion depth"
       else
         throw ex)
 
